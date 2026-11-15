@@ -230,7 +230,7 @@ def run_edm_estimation(model, train_loader, test_loader, num_classes, neighborho
     prd = edm_binary.get_actual_count(y_test_pred, num_classes)
     est = np.sum(final_estimation, axis=0)
 
-    mae  = edm_binary.AE(act, est, num_classes)
+    mae  = edm_binary.AE(act, est)
     nkld = edm_binary.NKLD(act, est, num_classes)
     return mae, nkld, acc, act, prd, est
 

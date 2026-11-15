@@ -413,7 +413,7 @@ def get_actual_count(test_labels, num_classes):
     return act
 
 def AE(act, est, num_classes):
-    return np.sum(np.absolute(np.array(act)-np.array(est)))/(np.sum(act)*num_classes)
+    return np.sum(np.absolute(np.array(act)-np.array(est)))/(np.sum(act))
 
 
 def KLD(act, est, num_classes):
