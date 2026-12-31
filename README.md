@@ -1,283 +1,108 @@
 # EDMN
-EDMN: Enhanced Distribution Matching with Quantification-Aware Neural Networks for Quantification
 
-Quantification is the task of estimating the class distribution in an independent, unlabeled dataset. Existing
-distribution-matching methods rely on classifiers that produce overconfident, low-entropy outputs, causing
-inter-class conditional distributions to collapse and rendering class distribution reconstruction unreliable. To
-overcome this, EDMN introduces a two-step framework that trains a quantification-aware neural network with
-a novel composite loss that enforces sufficient output entropy while preserving class identity, and then applies
-enhanced distribution matching over inter-class conditional probability distributions. Experimental results
-on 58 benchmark datasets show that the proposed approach outperforms existing quantification methods,
-achieving the lowest MAE on 77.6% of the datasets, including 19 of 22 multiclass and 26 of 36 binary datasets
+EDMN: Enhanced Distribution Matching with Quantification-Aware Neural Networks for Quantification.
 
----
+Quantification is the task of estimating the class distribution in an independent, unlabeled dataset. EDMN trains a
+quantification-aware neural network with a composite loss that keeps the output entropy high while preserving class
+identity, and then applies enhanced distribution matching over the inter-class conditional probability distributions
+of its outputs.
 
-## Requirements
+This repository provides an implementation of EDMN that you can run on the benchmark datasets or adapt to your own data.
 
+## What you can do with this repository
+- **Estimate class prevalence** with EDMN on 58 benchmark datasets (22 multiclass, 36 binary), each with its own tuned
+  temperature, label smoothing and histogram settings.
+- **Compare EDMN with other quantifiers like for like**: the baselines use the same network architecture, training procedure and context as EDMN, on exactly the same training and test data: CC, ACC, PACC, HDy, DyS and EMQ on
+  the network's posteriors, the SCMQ ensemble (median of EMQ, GAC, GPAC and FM), and ED, ReadMe, PWK and QT on the input features.
+- **Try three search strategies** for the distribution matching on the same trained network: gradient descent on the
+  joint-histogram objective (scales with the number of classes), the same objective solved with SLSQP, and the original
+  neighbourhood search.
+- **Tune temperature, label smoothing and histogram bins** for a dataset of your own, using only its training data.
+- **Build result tables** (MAE or NKLD per dataset and method) with one command.
+
+## Setup
 ```bash
 pip install -r requirements.txt
+cd src/                    # every command below runs from src/
 ```
 
-All scripts must be run from the `src/` directory:
-
+## Quick start
 ```bash
-cd src/
+python -m methods.edmn --dataset yeast                       # EDMN with the dataset's own settings
+python -m methods.posterior_baselines --dataset yeast        # CC, ACC, PACC, HDy, DyS, EMQ
+python -m methods.ensembles --dataset yeast                 # SCMQ: median of EMQ, GAC, GPAC, FM
+python -m methods.feature_baselines --dataset yeast          # ED, ReadMe, PWK, QT
+python evaluate.py                                           # mean MAE per dataset and method
 ```
+Results are written to `results/<method>/rep<r>/<dataset>.csv` (MAE, NKLD and the estimate for every configuration).
+A run that is interrupted resumes where it stopped. Nothing else is saved: no splits, posteriors or weights.
 
----
+## Experimental protocol
+`sampling.py` draws every configuration (train/test ratio x training prevalence x test prevalence) in memory with seed
+`11 + rep`. Each training part is split 80/20 into fit and context sets. Every method uses the same draws, so results
+are directly comparable. The training prevalence differs from the test prevalence, which is the setting in which
+quantification matters.
 
-## Running EDMN
+By default (`--context crossfit`) the histograms that EDMN matches against are built from the out-of-fold posteriors of
+**all** training samples, using 5 fold models whose test posteriors are pooled. `--context ctx` uses the single held-out
+20% instead (5x faster). Features are standardised with training statistics only.
 
-Both scripts run six ablation variants in sequence for every experimental
-configuration (train/test prevalence combination).
-
-### Binary datasets
-
+## EDMN
 ```bash
-python run_ablation_binary.py --dataset <name>
+python -m methods.edmn --dataset yeast --rep 0
+python -m methods.edmn --dataset yeast --search slsqp gradient neighborhood     # compare estimators
+python -m methods.edmn --all mc                                                 # all multiclass datasets
+python -m methods.edmn --dataset yeast --T 2 --eps 0.025 --bins 12 --dm HD      # override any setting
 ```
 
-Key options:
-
-| Flag | Default | Description |
-|---|---|---|
-| `--distance_metric` | `JD` | Distance metric (HD, SE, MH, TS, …) |
-| `--temperature` | `2.0` | Softmax temperature for variants 3, 5 & 6 |
-| `--smoothing` | `0.025` | Label smoothing for variants 2, 5 & 6 |
-| `--bins` | `30` | Histogram bin count |
-| `--epochs` | `50` | Training epochs per variant |
-
-Examples:
-
-```bash
-python run_ablation_binary.py --dataset cappl
-python run_ablation_binary.py --dataset spam_b --temperature 3.0 --bins 60
-python run_ablation_binary.py --dataset wine_b --distance_metric SE
-```
-
-Output is saved to `../results_ablation_binary/ablation_binary_<dataset>_<dm>.csv`.
-
-### Multiclass datasets
-
-```bash
-python run_ablation.py --dataset <name>
-```
-
-Same flags as binary. Examples:
-
-```bash
-python run_ablation.py --dataset beans
-python run_ablation.py --dataset yeast --temperature 2.5 --bins 30
-python run_ablation.py --dataset gasd --distance_metric HD --epochs 100
-```
-
-Output is saved to `../results_ablation/<dataset>_<dm>.csv`.
-
-### Reading the results
-
-Both scripts print a summary table at the end. The six variants are:
-
-| Variant | What it tests |
+| Flag | Meaning |
 |---|---|
-| Baseline NN + EDM | Plain CE loss, no temperature, no EDM loss |
-| NN + Label Smoothing + EDM | Adds label smoothing |
-| NN + Temperature Scaling + EDM | Adds softmax temperature during training |
-| NN + Label Smoothing + Temperature Scaling + EDM | The ε+τ control — both tricks, no EDM loss |
-| NN + LDM Loss + EDM | Adds EDM loss in gradient (no label smoothing) |
-| **Full EDMN** | **CE + LS + temperature + EDM loss — main result** |
+| `--search` | `gradient` (default): joint-histogram EDM minimised by Adam on a softmax-parametrised mixture (scales with the number of classes); `slsqp`: the same objective solved with SLSQP; `neighborhood`: discrete neighbourhood search on the T_ij histograms (any `--dm`). Several can be given. |
+| `--network` | `ldm`: cross-entropy + L_DM; `noldm`: cross-entropy only |
+| `--T`, `--eps` | softmax temperature and label smoothing |
+| `--hist_bins` | neighbourhood search: bins of the T_ij histograms (default 20) |
+| `--steps`, `--lr` | gradient search: Adam steps (300) and learning rate (0.1) |
+| `--bins`, `--dm`, `--cond` | slsqp / gradient: bins of the joint histogram, distance, class-conditional joint histogram |
+| `--context` | `crossfit` (default) or `ctx` |
+| `--selection` | checkpoint selection on held-out data: `edm` (EDM MAE) or `ce` (cross-entropy) |
+| `--tuned file.json` | T / eps / bins from `tune.py` |
+| `--only_cfgs`, `--max_configs` | run a subset of the configurations |
 
----
+`configs/datasets.json` holds the settings of each benchmark dataset (temperature, label smoothing, bins, distance,
+network). The methods read the entry of the dataset they run on. A flag on the command line always takes precedence, and a
+dataset without an entry uses a generic setting.
 
-## Running the Ablation Study
-
-The ablation study is the same command as running EDMN — the scripts run all
-six variants automatically. Use the summary table to compare variants.
-
-### Binary ablation
-
+## Your own dataset
+Add a loader under `data/<name>/` that returns `X, y` (see any folder in `data/`) and register it in `src/data_loader.py`,
+then tune and run:
 ```bash
-python run_ablation_binary.py --dataset cappl
-python run_ablation_binary.py --dataset musk --temperature 3.0
+python tune.py --dataset <name>                                           # writes results/tuned/tuned_<name>.json
+python -m methods.edmn --dataset <name> --tuned ../results/tuned/tuned_<name>.json
 ```
+`tune.py` scans temperature (`--temps`), label smoothing (`--epsilons`) and bins (`--bins_list`) on a fit/validation
+split of several training configurations and keeps the setting with the lowest validation EDM MAE. Test data is never used.
 
-### Multiclass ablation
-
+## Baselines and tables
 ```bash
-python run_ablation.py --dataset beans
-python run_ablation.py --dataset wine --temperature 2.0 --bins 30
+python -m methods.posterior_baselines --dataset yeast --methods pacc emq
+python -m methods.ensembles --dataset yeast --network ldm --merge mean
+python -m methods.feature_baselines --dataset yeast --methods qt pwk readme ed
+python evaluate.py --metric nkld --methods edmn features --out results/nkld.csv
 ```
+`evaluate.py` averages over all configurations and repetitions, adds the mean over datasets and counts the datasets on
+which each method is best.
 
----
-
-## Discrete Search vs. Gradient-Descent Search (diffjd)
-
-`run_ablation_diffjd.py` (multiclass) and `run_ablation_binary_diffjd.py` (binary)
-run the same six ablation variants, but for each one they run the EDM estimation
-step **twice** on the identical trained model — once with the existing discrete
-neighborhood search, once with Adam gradient descent on a differentiable Jensen
-Divergence — and report MAE, NKLD, and wall-clock time for both side by side, so
-the only variable being compared is the search algorithm itself.
-
-They don't use `edm.py` / `edm_binary.py` / `run_ablation.py` /
-`run_ablation_binary.py` — the discrete-search scripts
-
-```bash
-python run_ablation_diffjd.py --dataset wine
-python run_ablation_binary_diffjd.py --dataset cappl
+## Layout
 ```
-
-Extra options (on top of the standard flags above):
-
-| Flag | Default | Description |
-|---|---|---|
-| `--search_steps` | `200` | Adam steps for the gradient-descent search |
-| `--search_lr` | `0.05` | Adam learning rate for the gradient-descent search |
-| `--max_configs` | none | Cap the number of configs run — useful for a quick smoke test |
-
-Only `JD` is implemented as a differentiable metric right now, so
-`--distance_metric` must stay `JD` for these two scripts.
-
-Output is saved to `../results_ablation_diffjd/` and
-`../results_ablation_binary_diffjd/` respectively — separate directories from
-the plain ablation scripts.
-
----
-
-## Hyperparameter Tuning
-
-Grid search over temperature, histogram bins, and label smoothing epsilon.
-Trains one balanced model per combination and selects by EDM validation MAE.
-
-Search grid:
-
-| Hyperparameter | Values |
-|---|---|
-| `temperature` | 1.5, 2.0, 2.5, 3.0 |
-| `bins` | 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 
-| `epsilon` (label smoothing) | 0.0, 0.01, 0.025, 0.05 |
-
-### Binary tuning
-
-```bash
-# Tune a single dataset
-python tune_edmn_binary.py --dataset cappl
-
-# Tune multiple datasets
-python tune_edmn_binary.py --dataset cappl bc_cont wine_b
-
-# Tune all 36 binary datasets
-python tune_edmn_binary.py --all
-
-# Quick scan with fewer epochs
-python tune_edmn_binary.py --all --epochs 40 --patience 10 --warmup 8
-
-# Narrow the grid
-python tune_edmn_binary.py --all --temps 2.0 3.0 --bins_list 30 60
+src/
+  sampling.py              draws the configurations (in memory)
+  methods/                 edmn.py, posterior_baselines.py, ensembles.py, feature_baselines.py, common.py
+  tune.py                  temperature / label smoothing / bins selection
+  evaluate.py              result tables
+  edm.py, distance_metrics.py, enn.py, edmn_tuned.py, multiclass_models.py,
+  bench_estimators.py, quapy_baselines.py, ensemble_quantifiers.py, feature_quantifiers.py, data_loader.py
+configs/datasets.json      per-dataset settings
+data/<dataset>/            dataset loaders
+QuaPy/                     QuaPy copy used by the posterior baselines
+results/                   output
 ```
-
-Results saved to `../results_ablation_binary/best_params_binary.json`.
-
-### Multiclass tuning
-
-```bash
-# Tune a single dataset
-python tune_edmn_multiclass.py --dataset beans
-
-# Tune multiple datasets
-python tune_edmn_multiclass.py --dataset beans yeast wine
-
-# Tune all 22 multiclass datasets
-python tune_edmn_multiclass.py --all
-
-# Quick scan
-python tune_edmn_multiclass.py --all --epochs 40 --patience 10 --warmup 8
-```
-
-Results saved to `../results_ablation/best_params_multiclass.json`.
-
-Each entry in the JSON looks like:
-
-```json
-"cappl": {
-  "temperature": 3.0,
-  "bins": 30,
-  "epsilon": 0.0,
-  "edm_val_mae": 0.031200
-}
-```
-
----
-
-## KDEy-ML Comparison
-
-`run_quapy_comparison.py` runs KDEy-ML from the QuaPy library on the same
-datasets and with the exact same train/test sampling protocol as EDMN, making
-the comparison directly fair.
-
-### Implementation details
-
-**Identical sampling protocol.**
-The script uses the same `synthetic_draw()` function as `run_ablation.py`,
-producing the same train/test splits across the same grid of prevalence
-configurations (`dt_distr × train_distr × test_distr`).
-
-**Leftover calibration.**
-The standard KDEy-ML workflow fits the KDE calibration on a held-out split
-from the training set, which can leak prevalence bias. Here `synthetic_draw()`
-returns a third partition — leftover samples not drawn into train or test —
-at the natural dataset prevalence. This leftover set is passed as
-`val_split=(X_leftover, y_leftover)` to KDEy-ML, so KDE calibration uses
-unbiased, prevalence-neutral samples disjoint from both train and test.
-
-```
-full dataset
-├── train      — biased prevalence (controlled by train_distr)
-├── test       — biased prevalence (controlled by test_distr)
-└── leftover   — natural prevalence → used for KDE calibration
-```
-
-**KDEy-ML isolation.**
-The original comparison script included eight methods (PACC+, DM-T, DM-HD,
-DM-CS, EMQ, KDEy-HD, KDEy-CS, KDEy-ML). This version retains only KDEy-ML (best method),
-removing all other methods, their imports, and the `--methods` flag. The
-`make_kdey_ml()` function replaces the general `make_methods()` factory.
-
-### How to run
-
-```bash
-# Single dataset
-python run_quapy_comparison.py --dataset beans
-python run_quapy_comparison.py --dataset yeast
-
-# All 22 multiclass datasets
-python run_quapy_comparison.py --all
-```
-
-The script prints per-dataset MAE and, when `--all` is used, a summary table:
-
-```
-===================================
-  MULTI-DATASET MAE SUMMARY — KDEy-ML
-===================================
-  Dataset        MAE
-  ------------   ----------
-  beans          0.04231
-  conc           0.09812
-  ...
-  MEAN           0.07145
-===================================
-```
-
-### Adding a new dataset
-
-Run `./run_edmn.sh --setup` for step-by-step instructions on creating
-`prep.py`, the dataset loader module, and registering it in `data_loader.py`.
-
----
-
-## Third-party libraries
-
-This project includes a bundled copy of
-[QuaPy](https://github.com/HLT-ISTI/QuaPy)
-(BSD 3-Clause License, Copyright 2020 HLT-ISTI) in the `QuaPy/` directory,
-used solely for the KDEy-ML comparison in `run_quapy_comparison.py`.

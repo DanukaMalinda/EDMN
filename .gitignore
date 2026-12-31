@@ -1,40 +1,28 @@
-# Python
 __pycache__/
 *.py[cod]
-*.pyo
-.Python
 *.egg-info/
-dist/
-build/
-.eggs/
-
-# Virtual environments
-venv/
-env/
-.env/
-
-# Jupyter
 .ipynb_checkpoints/
-
-# IDE
 .vscode/
 .idea/
-*.swp
-
-# OS
 .DS_Store
-Thumbs.db
 
-# Results (generated at runtime - do not commit)
-results/
-results_ablation/
-results_ablation_binary/
+# generated at runtime -- code only in git
+results/*
+!results/.gitkeep
 
-# Pre-trained model weights
-# Download or generate with tune_edmn_binary.py / tune_edmn_multiclass.py
-models/*.pth
+# raw data files (only the loader .py files under data/ are tracked)
+data/**/*.csv
+data/**/*.npy
+data/**/*.npz
+data/**/*.xlsx
+data/**/*.xls
+data/**/*.dat
+data/**/*.data
+data/**/*.tra
+data/**/*.tes
+data/**/*.names
+data/**/*.txt
+data/**/*.zip
 
-# QuaPy build artifacts
-QuaPy/*.egg-info/
-QuaPy/dist/
-QuaPy/build/
+# model weights
+*.pth

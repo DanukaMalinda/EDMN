@@ -1,0 +1,524 @@
+{
+ "beans": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "bike": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "blog": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "HD",
+  "cond": false
+ },
+ "conc": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "SE",
+  "cond": false
+ },
+ "contra": {
+  "network": "ldm",
+  "T": 2.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 12,
+  "dm": "SE",
+  "cond": false
+ },
+ "diam": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "HD",
+  "cond": false
+ },
+ "drugs": {
+  "network": "noldm",
+  "T": 3.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "SE",
+  "cond": true
+ },
+ "ener": {
+  "network": "ldm",
+  "T": 2.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "SE",
+  "cond": false
+ },
+ "fifa": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "SE",
+  "cond": false
+ },
+ "gasd": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "HD",
+  "cond": true
+ },
+ "gest": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "hars": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "HD",
+  "cond": true
+ },
+ "news": {
+  "network": "ldm",
+  "T": 2.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "nurse": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 3,
+  "dm": "SE",
+  "cond": false
+ },
+ "optd": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "HD",
+  "cond": true
+ },
+ "pend": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "HD",
+  "cond": true
+ },
+ "rice": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 3,
+  "dm": "HD",
+  "cond": true
+ },
+ "thrm": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "turk": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "HD",
+  "cond": true
+ },
+ "vgame": {
+  "network": "noldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "HD",
+  "cond": true
+ },
+ "wine": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "SE",
+  "cond": true
+ },
+ "yeast": {
+  "network": "ldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "SE",
+  "cond": true
+ },
+ "boone": {
+  "network": "ldm",
+  "T": 2.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "HD",
+  "cond": false
+ },
+ "dota_b": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "HD",
+  "cond": true
+ },
+ "blog_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "HD",
+  "cond": false
+ },
+ "diam_b": {
+  "network": "noldm",
+  "T": 3.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 4,
+  "dm": "SE",
+  "cond": true
+ },
+ "adult": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "HD",
+  "cond": true
+ },
+ "news_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 3,
+  "dm": "HD",
+  "cond": true
+ },
+ "avila": {
+  "network": "noldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "HD",
+  "cond": true
+ },
+ "cond_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 12,
+  "dm": "HD",
+  "cond": true
+ },
+ "ener_b": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "SE",
+  "cond": true
+ },
+ "magic": {
+  "network": "noldm",
+  "T": 3.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "SE",
+  "cond": true
+ },
+ "occup": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 12,
+  "dm": "HD",
+  "cond": true
+ },
+ "bike_b": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "SE",
+  "cond": false
+ },
+ "fifa_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "HD",
+  "cond": true
+ },
+ "nurse_b": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "HD",
+  "cond": true
+ },
+ "phish": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 3,
+  "dm": "SE",
+  "cond": true
+ },
+ "grid_b": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 12,
+  "dm": "HD",
+  "cond": true
+ },
+ "mush": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "HD",
+  "cond": true
+ },
+ "yeast_b": {
+  "network": "noldm",
+  "T": 3.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "SE",
+  "cond": true
+ },
+ "musk": {
+  "network": "ldm",
+  "T": 2.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "HD",
+  "cond": true
+ },
+ "wine_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 4,
+  "dm": "HD",
+  "cond": true
+ },
+ "vgame_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "SE",
+  "cond": false
+ },
+ "thrm_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 30,
+  "dm": "HD",
+  "cond": false
+ },
+ "turk_b": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "SE",
+  "cond": false
+ },
+ "spam_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "SE",
+  "cond": false
+ },
+ "craft_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "SE",
+  "cond": true
+ },
+ "ads": {
+  "network": "noldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 4,
+  "dm": "HD",
+  "cond": true
+ },
+ "drugs_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.0,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "SE",
+  "cond": false
+ },
+ "cars_b": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 16,
+  "dm": "HD",
+  "cond": false
+ },
+ "contra_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 6,
+  "dm": "SE",
+  "cond": false
+ },
+ "flare_b": {
+  "network": "noldm",
+  "T": 1.5,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 20,
+  "dm": "HD",
+  "cond": false
+ },
+ "alco": {
+  "network": "ldm",
+  "T": 1.5,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 2,
+  "dm": "SE",
+  "cond": true
+ },
+ "music": {
+  "network": "noldm",
+  "T": 3.0,
+  "eps": 0.05,
+  "es_bins": 30,
+  "bins": 12,
+  "dm": "SE",
+  "cond": true
+ },
+ "conc_b": {
+  "network": "noldm",
+  "T": 2.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "HD",
+  "cond": true
+ },
+ "study_b": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.01,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "SE",
+  "cond": false
+ },
+ "bc_cont": {
+  "network": "ldm",
+  "T": 3.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 4,
+  "dm": "SE",
+  "cond": true
+ },
+ "cappl": {
+  "network": "noldm",
+  "T": 1.0,
+  "eps": 0.025,
+  "es_bins": 30,
+  "bins": 8,
+  "dm": "SE",
+  "cond": true
+ }
+}
