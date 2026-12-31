@@ -9,7 +9,7 @@ def get_confusion_matrix(y_train, y_train_pred, num_classes):
     
     return cm
 
-def train_edm(train_loader, test_loader, model, device, num_classes, bins, dm):
+def train_edm(train_loader, test_loader, model, device, num_classes, bins, dm, temperature=1.0):
     all_labels = []
     all_preds = []
     all_probs = []
@@ -20,7 +20,7 @@ def train_edm(train_loader, test_loader, model, device, num_classes, bins, dm):
             model.eval()
             inputs, labels = inputs.to(device), labels.to(device)
 
-            logits, probs = model(inputs)
+            logits, probs = model(inputs, temperature)
             # ce_loss = criterion(logits, labels)    #get the training loss
             # # Combine losses using learned weights
             # loss = ce_loss
@@ -43,7 +43,7 @@ def train_edm(train_loader, test_loader, model, device, num_classes, bins, dm):
         for inputs, labels in test_loader:
             inputs, labels = inputs.to(device), labels.to(device)
 
-            logits, probs = model(inputs)
+            logits, probs = model(inputs, temperature)
             # ce_loss = criterion(logits, labels)    #get the training loss
             # # Combine losses using learned weights
             # loss = ce_loss
@@ -62,7 +62,8 @@ def train_edm(train_loader, test_loader, model, device, num_classes, bins, dm):
 
     edm_cost = 0
     for i in range(num_classes):
-        est_hist = edm.make_distributions(train_hist_dictionary[i], cm[i], num_classes)
+        comp_hists = edm.pred_conditional_hists(train_hist_dictionary, i, num_classes)
+        est_hist = edm.make_distributions(comp_hists, cm[i], num_classes)
         dist = edm.get_distance(est_hist, test_hist_dictionary[i], dm)
         edm_cost += dist
 
